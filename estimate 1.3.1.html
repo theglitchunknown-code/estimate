@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimate — An Appraisal Tool for Working Artists</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root{
+    --ink:#1B1B18;
+    --wall:#28352D;
+    --wall-2:#324033;
+    --paper:#F1ECDD;
+    --paper-2:#E6DEC7;
+    --brass:#A9822C;
+    --brass-light:#C9A857;
+    --oxblood:#7A2E2E;
+    --graphite:#5B5B52;
+    --line: rgba(27,27,24,0.14);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--wall);
+    background-image:
+      radial-gradient(circle at 15% 10%, var(--wall-2), transparent 45%),
+      radial-gradient(circle at 85% 90%, var(--wall-2), transparent 40%);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:32px 16px 80px;
+  }
+  .page{max-width:900px; margin:0 auto;}
+
+  /* Header */
+  .masthead{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    padding-bottom:18px; margin-bottom:28px;
+    border-bottom:1px solid rgba(241,236,221,0.25);
+  }
+  .wordmark{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:34px;
+    letter-spacing:0.04em;
+    color:var(--paper);
+  }
+  .wordmark span{color:var(--brass-light); font-style:italic; font-weight:500;}
+  .tagline{
+    font-size:12.5px;
+    color:rgba(241,236,221,0.6);
+    letter-spacing:0.04em;
+    margin-top:4px;
+  }
+  .lot{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:rgba(241,236,221,0.55);
+    text-align:right;
+    letter-spacing:0.05em;
+  }
+
+  /* Card */
+  .card{
+    background:var(--paper);
+    border-radius:2px;
+    box-shadow:0 24px 60px rgba(0,0,0,0.35);
+    overflow:hidden;
+  }
+  .card + .card{margin-top:24px;}
+
+  .intake{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  @media (max-width:720px){ .intake{grid-template-columns:1fr;} }
+
+  .upload-pane{
+    padding:28px;
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column;
+  }
+  @media (max-width:720px){ .upload-pane{border-right:none; border-bottom:1px solid var(--line);} }
+
+  .section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--graphite);
+    margin-bottom:12px;
+  }
+
+  .dropzone{
+    flex:1;
+    min-height:220px;
+    border:1.5px dashed rgba(27,27,24,0.3);
+    border-radius:2px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:24px;
+    cursor:pointer;
+    transition:border-color 0.2s, background 0.2s;
+    position:relative;
+    overflow:hidden;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--brass);
+    background:rgba(169,130,44,0.06);
+  }
+  .dropzone.filled{padding:0; border-style:solid; border-color:rgba(27,27,24,0.15);}
+  .dropzone img{width:100%; height:100%; object-fit:cover; display:block; min-height:220px; max-height:340px;}
+  .dropzone video{width:100%; height:100%; object-fit:contain; display:block; min-height:220px; max-height:340px; background:#000;}
+  .dz-icon{font-family:'Fraunces', serif; font-size:32px; color:rgba(27,27,24,0.35); margin-bottom:8px;}
+  .dz-text{font-size:13.5px; color:var(--graphite); line-height:1.5;}
+  .dz-sub{font-size:11.5px; color:rgba(91,91,82,0.7); margin-top:4px;}
+  input[type=file]{display:none;}
+  .file-name{
+    margin-top:10px; font-size:12px; color:var(--graphite);
+    font-family:'IBM Plex Mono', monospace;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .file-name button{
+    background:none; border:none; color:var(--oxblood); cursor:pointer;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; text-decoration:underline;
+  }
+
+  .context-pane{padding:28px;}
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block; font-size:12.5px; font-weight:500; margin-bottom:6px; color:var(--ink);
+  }
+  .field .hint{font-weight:400; color:var(--graphite); font-size:11px;}
+  .field input, .field select, .field textarea{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid rgba(27,27,24,0.22);
+    border-radius:2px;
+    background:#fff;
+    font-family:'Inter', sans-serif;
+    font-size:13.5px;
+    color:var(--ink);
+  }
+  .field textarea{resize:vertical; min-height:64px; line-height:1.5;}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+  .toggle-context{
+    font-size:12px; color:var(--brass); cursor:pointer; user-select:none;
+    display:inline-flex; align-items:center; gap:6px; margin-bottom:14px;
+  }
+  .toggle-context::before{content:'+'; font-family:'IBM Plex Mono', monospace;}
+  .toggle-context.open::before{content:'–';}
+  .context-fields{display:none;}
+  .context-fields.open{display:block;}
+
+  .submit-row{
+    padding:20px 28px 28px;
+    border-top:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+  }
+  .disclaimer-mini{font-size:11.5px; color:var(--graphite); max-width:360px; line-height:1.5;}
+  .appraise-btn{
+    background:var(--ink); color:var(--paper);
+    border:none; padding:13px 26px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; letter-spacing:0.08em; text-transform:uppercase;
+    cursor:pointer; border-radius:2px;
+    transition:background 0.2s;
+    white-space:nowrap;
+  }
+  .appraise-btn:hover{background:var(--oxblood);}
+  .appraise-btn:disabled{opacity:0.55; cursor:default;}
+
+  .error-box{
+    margin-top:16px; padding:12px 14px;
+    border-left:3px solid var(--oxblood);
+    background:rgba(122,46,46,0.06);
+    font-size:12.5px; color:var(--oxblood);
+    display:none;
+  }
+  .error-box.show{display:block;}
+
+  /* Loading */
+  .loading{
+    display:none;
+    padding:60px 28px;
+    text-align:center;
+  }
+  .loading.show{display:block;}
+  .stamp-loading{
+    width:64px; height:64px; margin:0 auto 16px;
+    border:2px solid var(--brass);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1); opacity:0.7;}
+    50%{transform:scale(1.08); opacity:1;}
+  }
+  .stamp-loading::after{content:'?'; font-family:'Fraunces', serif; font-size:24px; color:var(--brass); font-style:italic;}
+  .loading-text{font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.06em; color:var(--graphite); text-transform:uppercase;}
+
+  /* Report */
+  .report{display:none;}
+  .report.show{display:block;}
+  .report-header{
+    padding:28px 28px 0;
+    display:flex; align-items:flex-start; gap:20px;
+  }
+  .stamp{
+    flex-shrink:0;
+    width:96px; height:96px;
+    border-radius:50%;
+    border:2px solid var(--oxblood);
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    padding:8px;
+    transform:rotate(-8deg) scale(0.6);
+    opacity:0;
+    animation:stampIn 0.5s cubic-bezier(.2,1.4,.4,1) 0.15s forwards;
+  }
+  @keyframes stampIn{
+    to{transform:rotate(-8deg) scale(1); opacity:1;}
+  }
+  .stamp-inner{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px; line-height:1.35; letter-spacing:0.03em;
+    color:var(--oxblood); text-transform:uppercase;
+  }
+  .report-title{font-family:'Fraunces', serif; font-size:22px; font-weight:600; margin:0 0 4px;}
+  .tier-note{font-size:13.5px; color:var(--graphite); line-height:1.55; max-width:480px;}
+
+  .report-body{padding:24px 28px 8px; display:grid; grid-template-columns:1fr 1fr; gap:28px;}
+  @media (max-width:720px){ .report-body{grid-template-columns:1fr;} }
+
+  .report-col h3{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--brass); margin:0 0 10px;
+  }
+  .tag-list{list-style:none; margin:0 0 20px; padding:0;}
+  .tag-list li{
+    font-size:13.5px; line-height:1.5; padding:6px 0 6px 16px; position:relative;
+    border-bottom:1px solid rgba(27,27,24,0.08);
+  }
+  .tag-list li::before{content:'—'; position:absolute; left:0; color:var(--graphite);}
+  .style-notes{font-size:13.5px; line-height:1.6; color:var(--ink);}
+
+  .valuation-block{
+    grid-column:1/-1;
+    background:rgba(169,130,44,0.06);
+    border:1px solid rgba(169,130,44,0.25);
+    padding:20px 22px;
+    margin:4px 0 20px;
+  }
+  .val-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:7px 0; font-size:13px;
+    border-bottom:1px dashed rgba(27,27,24,0.15);
+  }
+  .val-row:last-of-type{border-bottom:none;}
+  .val-row .label{color:var(--graphite);}
+  .val-row .value{font-family:'IBM Plex Mono', monospace; font-weight:500;}
+  .estimate-final{
+    margin-top:14px; padding-top:14px; border-top:1px solid rgba(169,130,44,0.35);
+    display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;
+  }
+  .estimate-final .label{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--ink);
+  }
+  .estimate-final .range{
+    font-family:'Fraunces', serif; font-size:28px; font-weight:600; color:var(--oxblood);
+  }
+  .skill-premium-note{font-size:11.5px; color:var(--graphite); margin-top:8px; line-height:1.5;}
+
+  .summary-block{
+    grid-column:1/-1;
+    font-family:'Fraunces', serif; font-style:italic; font-size:16px;
+    line-height:1.6; color:var(--ink);
+    padding:0 4px 8px; border-top:1px solid var(--line); padding-top:20px;
+  }
+
+  .report-footer{
+    padding:16px 28px 26px;
+    font-size:11px; color:var(--graphite); line-height:1.6;
+    border-top:1px solid var(--line);
+  }
+
+  .footer-note{
+    text-align:center; margin-top:32px;
+    font-size:11.5px; color:rgba(241,236,221,0.4);
+  }
+
+  .masthead-right{display:flex; align-items:flex-end; gap:14px;}
+  .settings-toggle{
+    background:none; border:1px solid rgba(241,236,221,0.35);
+    color:rgba(241,236,221,0.75);
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.06em;
+    text-transform:uppercase; padding:6px 10px; border-radius:2px; cursor:pointer;
+  }
+  .settings-toggle:hover{border-color:var(--brass-light); color:var(--brass-light);}
+  .settings-panel{
+    display:none;
+    background:var(--paper); border-radius:2px; padding:20px 24px; margin-bottom:24px;
+    box-shadow:0 24px 60px rgba(0,0,0,0.35);
+  }
+  .settings-panel.open{display:block;}
+  .settings-panel .field label{margin-bottom:6px;}
+  .provider-options{display:flex; flex-direction:column; gap:10px; margin-bottom:16px;}
+  .provider-option{
+    display:flex; align-items:flex-start; gap:10px;
+    font-size:13px; cursor:pointer; line-height:1.5;
+  }
+  .provider-option input{margin-top:3px;}
+  .provider-option .hint{display:block; font-size:11px; color:var(--graphite); font-weight:400;}
+  .provider-option.disabled{opacity:0.5; cursor:default;}
+  .settings-row{display:flex; gap:10px; align-items:flex-end;}
+  .settings-row .field{flex:1; margin-bottom:0;}
+  .key-btn{
+    background:var(--ink); color:var(--paper); border:none; padding:9px 16px;
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; border-radius:2px; cursor:pointer;
+  }
+  .key-btn.clear{background:none; color:var(--oxblood); border:1px solid var(--oxblood);}
+  .key-status{font-size:11.5px; margin-top:10px; color:var(--graphite); line-height:1.6;}
+  .key-status.saved{color:#3a6b3a;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="masthead">
+    <div>
+      <div class="wordmark">ESTIMATE<span>.</span></div>
+      <div class="tagline">A working appraisal for artists heading somewhere</div>
+    </div>
+    <div class="masthead-right">
+      <div class="lot" id="lotNumber">LOT No. 0000</div>
+      <button class="settings-toggle" id="settingsToggle">Free AI key</button>
+    </div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <div class="section-label">AI provider</div>
+    <div class="provider-options">
+      <label class="provider-option">
+        <input type="radio" name="provider" value="gemini" id="providerGemini" checked>
+        <span><strong>Gemini</strong> — free, no credit card <span class="hint">get a key at aistudio.google.com/apikey</span></span>
+      </label>
+      <label class="provider-option">
+        <input type="radio" name="provider" value="openrouter" id="providerOpenrouter">
+        <span><strong>OpenRouter</strong> — free vision models, no credit card <span class="hint">get a key at openrouter.ai/keys (image only, no video)</span></span>
+      </label>
+      <label class="provider-option disabled">
+        <input type="radio" name="provider" value="custom" disabled>
+        <span><strong>Your own AI</strong> — reserved for later <span class="hint">a spot for a custom or local model, once you're ready to add it</span></span>
+      </label>
+    </div>
+
+    <div class="settings-row" id="geminiKeyRow">
+      <div class="field">
+        <label>Google AI Studio key</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza...">
+      </div>
+    </div>
+    <div class="settings-row" id="openrouterKeyRow" style="display:none;">
+      <div class="field">
+        <label>OpenRouter API key</label>
+        <input type="password" id="openrouterKeyInput" placeholder="sk-or-v1-...">
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <button class="key-btn" id="saveKeyBtn">Save</button>
+      <button class="key-btn clear" id="clearKeyBtn">Clear</button>
+    </div>
+    <div class="key-status" id="keyStatus">Stored in this browser tab only — cleared on refresh. Sent only to the provider you choose, never anywhere else.</div>
+  </div>
+
+  <div class="card">
+    <div class="intake">
+      <div class="upload-pane">
+        <div class="section-label">01 — The Work</div>
+        <div class="dropzone" id="dropzone">
+          <div id="dzEmpty">
+            <div class="dz-icon">✦</div>
+            <div class="dz-text">Drop an image or short video, or click to upload</div>
+            <div class="dz-sub">JPG, PNG, WEBP, MP4, MOV — video under ~20MB</div>
+          </div>
+          <img id="preview" style="display:none;">
+          <video id="previewVideo" style="display:none;" muted loop playsinline controls></video>
+        </div>
+        <input type="file" id="fileInput" accept="image/*,video/*">
+        <div class="file-name" id="fileNameRow" style="display:none;">
+          <span id="fileNameText"></span>
+          <button id="clearFile">remove</button>
+        </div>
+      </div>
+
+      <div class="context-pane">
+        <div class="section-label">02 — Context <span style="font-weight:400; text-transform:none; letter-spacing:0; color:var(--graphite);">(optional, but it sharpens the read)</span></div>
+
+        <div class="field">
+          <label>Medium</label>
+          <input type="text" id="medium" placeholder="e.g. oil on canvas, digital, graphite">
+        </div>
+
+        <span class="toggle-context" id="toggleContext">More detail — hours, cost, intent</span>
+
+        <div class="context-fields" id="contextFields">
+          <div class="field-row">
+            <div class="field">
+              <label>Hours spent <span class="hint">(rough is fine)</span></label>
+              <input type="number" id="hours" min="0" placeholder="e.g. 12">
+            </div>
+            <div class="field">
+              <label>Materials cost (USD)</label>
+              <input type="number" id="materialsCost" min="0" placeholder="e.g. 40">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Career stage</label>
+              <select id="careerStage">
+                <option value="">Prefer not to say</option>
+                <option value="hobbyist">Hobbyist</option>
+                <option value="student">Student</option>
+                <option value="early-career">Early career, unshown</option>
+                <option value="emerging">Emerging, some sales/shows</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Likely venue</label>
+              <select id="venue">
+                <option value="">Undecided</option>
+                <option value="online-marketplace">Online marketplace (Etsy, etc.)</option>
+                <option value="social-commission">Social media / commission</option>
+                <option value="local-gallery">Local gallery or show</option>
+                <option value="art-fair">Art fair</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Inspiration, meaning, or artist statement</label>
+            <textarea id="statement" placeholder="What were you going for? What does this piece mean to you?"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <div class="disclaimer-mini">This is a directional coaching tool, not a certified appraisal. It won't authenticate work or set insurance value.</div>
+      <button class="appraise-btn" id="appraiseBtn">Appraise this piece</button>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <div class="card loading" id="loadingCard">
+    <div class="loading show">
+      <div class="stamp-loading"></div>
+      <div class="loading-text">Under review</div>
+    </div>
+  </div>
+
+  <div class="card report" id="reportCard">
+    <div class="report-header">
+      <div class="stamp">
+        <div class="stamp-inner" id="stampText">—</div>
+      </div>
+      <div>
+        <h2 class="report-title" id="reportTitle">Appraisal</h2>
+        <div class="tier-note" id="tierNote"></div>
+      </div>
+    </div>
+
+    <div class="report-body">
+      <div class="report-col">
+        <h3>Strengths</h3>
+        <ul class="tag-list" id="strengthsList"></ul>
+      </div>
+      <div class="report-col">
+        <h3>Where to grow</h3>
+        <ul class="tag-list" id="growthList"></ul>
+      </div>
+
+      <div class="report-col" style="grid-column:1/-1;">
+        <h3>Style &amp; influence</h3>
+        <div class="style-notes" id="styleNotes"></div>
+      </div>
+
+      <div class="report-col" style="grid-column:1/-1; display:none;" id="motionBlock">
+        <h3>Movement &amp; timing</h3>
+        <div class="style-notes" id="motionNotes"></div>
+      </div>
+
+      <div class="valuation-block">
+        <div class="val-row"><span class="label">Materials</span><span class="value" id="valMaterials">—</span></div>
+        <div class="val-row"><span class="label">Labor, time invested</span><span class="value" id="valLabor">—</span></div>
+        <div class="estimate-final">
+          <span class="label">Suggested price range</span>
+          <span class="range" id="valRange">—</span>
+        </div>
+        <div class="skill-premium-note" id="skillPremiumNote"></div>
+      </div>
+
+      <div class="summary-block" id="summaryText"></div>
+    </div>
+
+    <div class="report-footer">
+      Estimates are directional, based on the image and context provided, and reflect typical pricing patterns for artists at a comparable stage. They are not a substitute for a certified appraisal, gallery consignment terms, or your own judgment about what your time is worth.
+    </div>
+  </div>
+
+  <div class="footer-note">Built for artists figuring out where they stand — and what that's worth.</div>
+</div>
+
+<script>
+  document.getElementById('lotNumber').textContent = 'LOT No. ' + String(Math.floor(1000 + Math.random()*8999));
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const dzEmpty = document.getElementById('dzEmpty');
+  const preview = document.getElementById('preview');
+  const previewVideo = document.getElementById('previewVideo');
+  const fileNameRow = document.getElementById('fileNameRow');
+  const fileNameText = document.getElementById('fileNameText');
+  const clearFile = document.getElementById('clearFile');
+  const toggleContext = document.getElementById('toggleContext');
+  const contextFields = document.getElementById('contextFields');
+  const appraiseBtn = document.getElementById('appraiseBtn');
+  const errorBox = document.getElementById('errorBox');
+  const loadingCard = document.getElementById('loadingCard');
+  const reportCard = document.getElementById('reportCard');
+
+  let currentFile = null;
+  let currentBase64 = null;
+  let currentMimeType = null;
+  let isVideo = false;
+  const MAX_VIDEO_BYTES = 19 * 1024 * 1024;
+  let activeProvider = 'gemini';
+  let geminiKey = null;
+  let openrouterKey = null;
+
+  const settingsToggle = document.getElementById('settingsToggle');
+  const settingsPanel = document.getElementById('settingsPanel');
+  const providerGemini = document.getElementById('providerGemini');
+  const providerOpenrouter = document.getElementById('providerOpenrouter');
+  const geminiKeyRow = document.getElementById('geminiKeyRow');
+  const openrouterKeyRow = document.getElementById('openrouterKeyRow');
+  const geminiKeyInput = document.getElementById('geminiKeyInput');
+  const openrouterKeyInput = document.getElementById('openrouterKeyInput');
+  const saveKeyBtn = document.getElementById('saveKeyBtn');
+  const clearKeyBtn = document.getElementById('clearKeyBtn');
+  const keyStatus = document.getElementById('keyStatus');
+
+  settingsToggle.addEventListener('click', () => {
+    settingsPanel.classList.toggle('open');
+  });
+
+  function updateProviderView() {
+    activeProvider = providerOpenrouter.checked ? 'openrouter' : 'gemini';
+    geminiKeyRow.style.display = activeProvider === 'gemini' ? 'flex' : 'none';
+    openrouterKeyRow.style.display = activeProvider === 'openrouter' ? 'flex' : 'none';
+  }
+  providerGemini.addEventListener('change', updateProviderView);
+  providerOpenrouter.addEventListener('change', updateProviderView);
+
+  saveKeyBtn.addEventListener('click', () => {
+    updateProviderView();
+    if (activeProvider === 'gemini') {
+      const val = geminiKeyInput.value.trim();
+      if (!val) {
+        keyStatus.textContent = 'Enter a key before saving.';
+        keyStatus.classList.remove('saved');
+        return;
+      }
+      geminiKey = val;
+      geminiKeyInput.value = '';
+    } else {
+      const val = openrouterKeyInput.value.trim();
+      if (!val) {
+        keyStatus.textContent = 'Enter a key before saving.';
+        keyStatus.classList.remove('saved');
+        return;
+      }
+      openrouterKey = val;
+      openrouterKeyInput.value = '';
+    }
+    keyStatus.textContent = `${activeProvider === 'gemini' ? 'Gemini' : 'OpenRouter'} key saved for this session. Stored in memory only — cleared on refresh.`;
+    keyStatus.classList.add('saved');
+    settingsToggle.textContent = `Using ${activeProvider === 'gemini' ? 'Gemini' : 'OpenRouter'} ✓`;
+  });
+
+  clearKeyBtn.addEventListener('click', () => {
+    if (activeProvider === 'gemini') { geminiKey = null; geminiKeyInput.value = ''; }
+    else { openrouterKey = null; openrouterKeyInput.value = ''; }
+    keyStatus.textContent = 'Key cleared.';
+    keyStatus.classList.remove('saved');
+    settingsToggle.textContent = 'Free AI key';
+  });
+
+  toggleContext.addEventListener('click', () => {
+    contextFields.classList.toggle('open');
+    toggleContext.classList.toggle('open');
+  });
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('drag');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+  });
+  clearFile.addEventListener('click', e => {
+    e.stopPropagation();
+    currentFile = null; currentBase64 = null; isVideo = false; currentMimeType = null;
+    fileInput.value = '';
+    dzEmpty.style.display = 'flex';
+    preview.style.display = 'none';
+    previewVideo.style.display = 'none';
+    previewVideo.src = '';
+    dropzone.classList.remove('filled');
+    fileNameRow.style.display = 'none';
+  });
+
+  function handleFile(file) {
+    hideError();
+    const isImg = file.type.startsWith('image/');
+    const isVid = file.type.startsWith('video/');
+    if (!isImg && !isVid) {
+      showError('Please upload an image or video file.');
+      return;
+    }
+    if (isVid && file.size > MAX_VIDEO_BYTES) {
+      showError('That video is over 20MB. Trim it or export a shorter/lower-bitrate clip and try again.');
+      return;
+    }
+    currentFile = file;
+    isVideo = isVid;
+    currentMimeType = file.type;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (isVid) {
+        currentBase64 = reader.result.split(',')[1];
+        previewVideo.src = reader.result;
+        previewVideo.style.display = 'block';
+        preview.style.display = 'none';
+        dzEmpty.style.display = 'none';
+        dropzone.classList.add('filled');
+        fileNameRow.style.display = 'flex';
+        fileNameText.textContent = file.name;
+      } else {
+        compressImage(reader.result, (outUrl, outMime) => {
+          currentBase64 = outUrl.split(',')[1];
+          currentMimeType = outMime;
+          preview.src = outUrl;
+          preview.style.display = 'block';
+          previewVideo.style.display = 'none';
+          dzEmpty.style.display = 'none';
+          dropzone.classList.add('filled');
+          fileNameRow.style.display = 'flex';
+          fileNameText.textContent = file.name;
+        });
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Downscale large photos before sending — phone photos can be 8-15MB, which
+  // some free vision models reject or time out on. Cap the longest edge at 1600px
+  // and re-encode as JPEG. Falls back to the original if decoding fails for any reason.
+  function compressImage(dataUrl, callback) {
+    const MAX_DIM = 1600;
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width <= MAX_DIM && height <= MAX_DIM) {
+        callback(dataUrl, dataUrl.slice(5, dataUrl.indexOf(';')));
+        return;
+      }
+      if (width > height) { height = Math.round(height * MAX_DIM / width); width = MAX_DIM; }
+      else { width = Math.round(width * MAX_DIM / height); height = MAX_DIM; }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      callback(canvas.toDataURL('image/jpeg', 0.85), 'image/jpeg');
+    };
+    img.onerror = () => callback(dataUrl, dataUrl.slice(5, dataUrl.indexOf(';')));
+    img.src = dataUrl;
+  }
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.add('show');
+  }
+  function hideError() {
+    errorBox.classList.remove('show');
+  }
+
+  // Pulls the {...} object out of a model reply even if it added stray text,
+  // chat-turn labels, or markdown fences around it.
+  function extractJson(rawText) {
+    const text = rawText.trim();
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    if (start === -1 || end === -1 || end < start) {
+      throw new Error('Model did not return JSON. Raw reply: ' + text.slice(0, 200));
+    }
+    return JSON.parse(text.slice(start, end + 1));
+  }
+
+  appraiseBtn.addEventListener('click', async () => {
+    hideError();
+    if (!currentFile || !currentBase64) {
+      showError('Upload an image of the piece before requesting an appraisal.');
+      return;
+    }
+
+    reportCard.classList.remove('show');
+    loadingCard.classList.add('show');
+    appraiseBtn.disabled = true;
+    appraiseBtn.textContent = 'Working…';
+
+    const medium = document.getElementById('medium').value.trim();
+    const hours = document.getElementById('hours').value.trim();
+    const materialsCost = document.getElementById('materialsCost').value.trim();
+    const careerStage = document.getElementById('careerStage').value;
+    const venue = document.getElementById('venue').value;
+    const statement = document.getElementById('statement').value.trim();
+
+    let contextLines = [];
+    if (medium) contextLines.push(`Medium: ${medium}`);
+    if (hours) contextLines.push(`Hours spent: ${hours}`);
+    if (materialsCost) contextLines.push(`Materials cost so far: $${materialsCost} USD`);
+    if (careerStage) contextLines.push(`Self-described career stage: ${careerStage}`);
+    if (venue) contextLines.push(`Likely venue for selling: ${venue}`);
+    if (statement) contextLines.push(`Artist's stated inspiration/meaning: "${statement}"`);
+    const contextBlock = contextLines.length ? contextLines.join('\n') : 'No additional context provided.';
+
+    const systemPrompt = `You are an art appraiser and mentor for emerging, self-taught, and early-career artists. You are not evaluating established or famous work — you are helping someone figure out where their skill actually stands and what their work is realistically worth right now, at their stage.
+
+Be honest and specific, not flattering. Avoid generic praise. Name real technical strengths and real growth areas, grounded in what you can actually see: composition, line/brushwork control, value structure, color handling, rendering of form, consistency of execution. If context (medium, hours, cost, statement) is provided, weave it into the read naturally — do not ignore it.
+
+If the work is a video or a sequence of frames from one (rather than a single still image), also judge the time-based craft: pacing, how movement or glitch effects are executed, whether the illusion of depth or motion is convincing and intentional, and whether the piece knows when to end. Treat this as seriously as visual technique, not as an afterthought.
+
+For valuation: think like someone pricing emerging-artist work realistically — materials cost, a fair hourly labor value for someone at this skill level (not professional-gallery rates unless the work truly supports it), and a modest skill premium if warranted. Do not inflate. Unestablished artists are often both underpriced and overpriced; aim for a number a reasonable buyer at that venue would actually pay. For video/motion work, factor in that pricing often follows print/license/edition norms rather than one-off physical object norms — note this briefly if relevant.
+
+Respond with ONLY valid JSON, no markdown fences, no preamble, matching exactly this schema:
+{
+  "tier": "short tier label, e.g. 'Emerging — Developing Technique' (max 6 words)",
+  "tier_note": "one sentence, under 25 words, plain and honest",
+  "strengths": ["short phrase", "short phrase", "short phrase"],
+  "growth_areas": ["short phrase", "short phrase"],
+  "style_notes": "1-2 sentences, under 40 words, on visible influences or stylistic lineage",
+  "motion_notes": "1-2 sentences, under 40 words, on pacing/movement/glitch execution and depth illusion — omit entirely (empty string) if this is a still image",
+  "valuation": {
+    "materials_low": number,
+    "materials_high": number,
+    "labor_value": number,
+    "skill_premium_note": "under 20 words explaining any premium or lack of one",
+    "price_low": number,
+    "price_high": number
+  },
+  "summary": "2-3 honest, encouraging sentences, under 55 words, addressed to the artist directly"
+}`;
+
+    const mediaLabel = isVideo ? 'a short video artwork (movement/glitch/depth effect piece)' : 'a still image of the piece';
+    const userText = `Here is ${mediaLabel} to appraise.\n\n${contextBlock}`;
+
+    try {
+      if (activeProvider === 'gemini' && !geminiKey) {
+        showError('Add a free Gemini key above (or switch to OpenRouter) before requesting an appraisal.');
+        loadingCard.classList.remove('show');
+        appraiseBtn.disabled = false;
+        appraiseBtn.textContent = 'Appraise this piece';
+        return;
+      }
+      if (activeProvider === 'openrouter' && !openrouterKey) {
+        showError('Add your free OpenRouter key above (or switch to Gemini) before requesting an appraisal.');
+        loadingCard.classList.remove('show');
+        appraiseBtn.disabled = false;
+        appraiseBtn.textContent = 'Appraise this piece';
+        return;
+      }
+      if (activeProvider === 'openrouter' && isVideo) {
+        showError('The free OpenRouter models here only read images, not video. Switch the provider above to Gemini to appraise this clip.');
+        loadingCard.classList.remove('show');
+        appraiseBtn.disabled = false;
+        appraiseBtn.textContent = 'Appraise this piece';
+        return;
+      }
+
+      let parsed;
+
+      // Abort either request if it hangs instead of erroring, so the spinner
+      // can't spin forever.
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+      if (activeProvider === 'gemini') {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
+        const response = await fetch(endpoint, {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: [{
+              role: "user",
+              parts: [
+                { inline_data: { mime_type: currentMimeType, data: currentBase64 } },
+                { text: userText }
+              ]
+            }],
+            generationConfig: { maxOutputTokens: 1000, responseMimeType: "application/json" }
+          })
+        });
+        clearTimeout(timeoutId);
+        if (!response.ok) {
+          const bodyText = await response.text();
+          console.error(bodyText);
+          throw new Error('Gemini ' + response.status + ': ' + bodyText.slice(0, 200));
+        }
+        const data = await response.json();
+        const candidate = data.candidates && data.candidates[0];
+        const textPart = candidate && candidate.content && candidate.content.parts && candidate.content.parts.find(p => p.text);
+        if (!textPart) throw new Error('No response text returned. Raw: ' + JSON.stringify(data).slice(0, 200));
+        parsed = extractJson(textPart.text);
+
+      } else {
+        // OpenRouter — OpenAI-compatible endpoint, free vision-capable models, no billing required.
+        // "openrouter/free" is OpenRouter's own router: it auto-filters for free models that support
+        // vision for this request, then randomly picks one and retries a different one if it's down.
+        // Reply format varies model to model, so extractJson() below tolerates stray text around the JSON.
+        const dataUrl = `data:${currentMimeType};base64,${currentBase64}`;
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${openrouterKey}`,
+            "HTTP-Referer": window.location.origin,
+            "X-Title": "Estimate"
+          },
+          body: JSON.stringify({
+            model: "openrouter/free",
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: [
+                  { type: "text", text: userText },
+                  { type: "image_url", image_url: { url: dataUrl } }
+                ]
+              }
+            ],
+            max_tokens: 1000
+          })
+        });
+        clearTimeout(timeoutId);
+        if (!response.ok) {
+          const bodyText = await response.text();
+          console.error(bodyText);
+          throw new Error('OpenRouter ' + response.status + ': ' + bodyText.slice(0, 200));
+        }
+        const data = await response.json();
+        const msg = data.choices && data.choices[0] && data.choices[0].message;
+        if (!msg || !msg.content) throw new Error('No response text returned. Raw: ' + JSON.stringify(data).slice(0, 200));
+        parsed = extractJson(msg.content);
+      }
+
+      renderReport(parsed);
+
+    } catch (err) {
+      console.error(err);
+      if (err.name === 'AbortError') {
+        showError('The request timed out after 45 seconds. The model may be overloaded — wait a moment and try again.');
+      } else {
+        showError(`Appraisal failed — ${err.message || 'unknown error'}`);
+      }
+    } finally {
+      loadingCard.classList.remove('show');
+      appraiseBtn.disabled = false;
+      appraiseBtn.textContent = 'Appraise this piece';
+    }
+  });
+
+  function fmtMoney(n) {
+    if (n === undefined || n === null || isNaN(n)) return '—';
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+
+  function renderReport(r) {
+    document.getElementById('stampText').textContent = r.tier || 'Reviewed';
+    document.getElementById('reportTitle').textContent = r.tier || 'Appraisal';
+    document.getElementById('tierNote').textContent = r.tier_note || '';
+
+    const strengthsList = document.getElementById('strengthsList');
+    strengthsList.innerHTML = '';
+    (r.strengths || []).forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s;
+      strengthsList.appendChild(li);
+    });
+
+    const growthList = document.getElementById('growthList');
+    growthList.innerHTML = '';
+    (r.growth_areas || []).forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = s;
+      growthList.appendChild(li);
+    });
+
+    document.getElementById('styleNotes').textContent = r.style_notes || '';
+
+    const motionBlock = document.getElementById('motionBlock');
+    if (r.motion_notes && r.motion_notes.trim()) {
+      document.getElementById('motionNotes').textContent = r.motion_notes;
+      motionBlock.style.display = 'block';
+    } else {
+      motionBlock.style.display = 'none';
+    }
+
+    const v = r.valuation || {};
+    document.getElementById('valMaterials').textContent =
+      (v.materials_low !== undefined) ? `${fmtMoney(v.materials_low)} – ${fmtMoney(v.materials_high)}` : '—';
+    document.getElementById('valLabor').textContent = fmtMoney(v.labor_value);
+    document.getElementById('valRange').textContent =
+      (v.price_low !== undefined) ? `${fmtMoney(v.price_low)} – ${fmtMoney(v.price_high)}` : '—';
+    document.getElementById('skillPremiumNote').textContent = v.skill_premium_note || '';
+
+    document.getElementById('summaryText').textContent = r.summary || '';
+
+    reportCard.classList.add('show');
+    reportCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
